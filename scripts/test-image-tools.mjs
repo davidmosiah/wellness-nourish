@@ -42,6 +42,10 @@ try {
   assert.equal(pathDecoded.ok, true);
   assert.equal(pathDecoded.barcodes[0]?.text, barcode);
   assert.equal(pathDecoded.image.source, "path");
+  await writeFile(imagePath, Buffer.alloc(0));
+  await assert.rejects(decodeBarcodeImage({ image_path: imagePath }), /empty/);
+  await writeFile(imagePath, Buffer.alloc(10 * 1024 * 1024 + 1));
+  await assert.rejects(decodeBarcodeImage({ image_path: imagePath }), /too large/);
 } finally {
   await unlink(imagePath);
 }

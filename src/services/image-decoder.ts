@@ -1,6 +1,6 @@
 /// <reference types="node" />
 
-import { promises as fs } from "node:fs";
+import { constants, promises as fs } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve as resolvePath } from "node:path";
 
@@ -128,6 +128,32 @@ export function barcodeImageFallbackGuidance(): ImageFallbackGuidance {
   };
 }
 
+// Inspect and read one descriptor. A changing file cannot make us allocate
+// more than the checked size plus a single byte used to detect growth.
+async function readBoundedImage(safePath: string): Promise<Buffer> {
+  const flags = constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0);
+  const file = await fs.open(safePath, flags);
+  try {
+    const stat = await file.stat();
+    if (!stat.isFile()) throw new Error("image_path must point to a regular file.");
+    if (stat.size === 0) throw new Error("Image input is empty.");
+    if (stat.size > MAX_IMAGE_BYTES) {
+      throw new Error("Image input is too large. Maximum supported size is " + MAX_IMAGE_BYTES + " bytes.");
+    }
+    const buffer = Buffer.alloc(stat.size + 1);
+    let used = 0;
+    while (used < buffer.length) {
+      const { bytesRead } = await file.read(buffer, used, buffer.length - used, used);
+      if (bytesRead === 0) break;
+      used += bytesRead;
+    }
+    if (used !== stat.size) throw new Error("Image changed while reading. Please try again.");
+    return buffer.subarray(0, used);
+  } finally {
+    await file.close();
+  }
+}
+
 async function loadImage(input: ImageInput): Promise<{
   buffer: Buffer;
   source: DecodeBarcodeImageResult["image"]["source"];
@@ -149,18 +175,7 @@ async function loadImage(input: ImageInput): Promise<{
     //   - the OS temp dir (where downloads from messengers usually land)
     //   - NOURISH_IMAGE_DIR if explicitly configured by the user
     const safePath = await resolveSafeImagePath(input.image_path.trim());
-    const stat = await fs.stat(safePath);
-    if (!stat.isFile()) {
-      throw new Error("image_path must point to a regular file.");
-    }
-    if (stat.size === 0) {
-      throw new Error("Image input is empty.");
-    }
-    if (stat.size > MAX_IMAGE_BYTES) {
-      throw new Error(`Image input is too large. Maximum supported size is ${MAX_IMAGE_BYTES} bytes.`);
-    }
-    const buffer = await fs.readFile(safePath);
-    assertImageSize(buffer);
+    const buffer = await readBoundedImage(safePath);
     return {
       buffer,
       source: "path",

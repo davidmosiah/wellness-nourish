@@ -8,6 +8,18 @@ const { bulletList, makeError, makeResponse, makeValidationError } = await impor
 const { roundNutrient, scaleNutrients } = await import("../dist/services/nutrients.js");
 const { gramsForQuantity, nutrientsForGrams } = await import("../dist/services/portion-engine.js");
 
+const { getConfig: readCacheConfig } = await import("../dist/services/config.js");
+const previousTtl = process.env.NOURISH_CACHE_TTL_SECONDS;
+try {
+  process.env.NOURISH_CACHE_TTL_SECONDS = "0";
+  assert.equal(readCacheConfig().cache_ttl_seconds, 0);
+  process.env.NOURISH_CACHE_TTL_SECONDS = "-1";
+  assert.equal(readCacheConfig().cache_ttl_seconds, 3600);
+} finally {
+  if (previousTtl === undefined) delete process.env.NOURISH_CACHE_TTL_SECONDS;
+  else process.env.NOURISH_CACHE_TTL_SECONDS = previousTtl;
+}
+
 assert.equal(ResponseOnlyInputSchema.parse({}).response_format, "json");
 assert.equal(
   ResponseOnlyInputSchema.parse({ response_format: "markdown" }).response_format,
