@@ -185,15 +185,15 @@ export function registerNourishTools(server: McpServer): void {
       try {
         const params = ResponseOnlyInputSchema.parse(input);
         const status = buildConnectionStatus();
-        const hasUsdaKey = Boolean(process.env.FDC_API_KEY);
+        const hasUsdaKey = status.usda_api_key_configured;
         const offEnabled = status.open_food_facts_enabled;
         const steps = [
           {
             step: 1,
             title: hasUsdaKey ? "(done) USDA FoodData Central key configured" : "(Optional) Add a free USDA API key",
             action: hasUsdaKey
-              ? "FDC_API_KEY is set. USDA search returns the full FoodData Central catalog."
-              : "Sign up at https://fdc.nal.usda.gov/api-key-signup.html (free, 30 seconds). Set FDC_API_KEY in env. Without it, USDA search uses the rate-limited DEMO_KEY.",
+              ? "FDC_API_KEY (or USDA_FDC_API_KEY) is set. USDA search returns the full FoodData Central catalog."
+              : "Sign up at https://fdc.nal.usda.gov/api-key-signup (free, 30 seconds). Set FDC_API_KEY in env. Without it, USDA search uses the rate-limited DEMO_KEY.",
             done: hasUsdaKey,
           },
           {
@@ -224,7 +224,7 @@ export function registerNourishTools(server: McpServer): void {
           steps,
           next: steps.find((s) => !s.done) ?? steps[steps.length - 1],
           cross_connector_hints: [
-            "Pair with whoop-mcp / ouramcp / garminmcp / eight-sleep-mcp for wearable-aware meal coaching (nourish_daily_coach takes wearable_context).",
+            "Pair with whoop-mcp / oura-mcp / garmin-mcp / eight-sleep-mcp for wearable-aware meal coaching (nourish_daily_coach takes wearable_context).",
             "Pair with wellness-cgm-mcp for meal→glucose response correlation.",
             "Pair with wellness-cycle-coach for phase-aware nutrition (iron in menstrual, magnesium in luteal, etc.).",
           ],

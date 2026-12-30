@@ -149,6 +149,16 @@ async function loadImage(input: ImageInput): Promise<{
     //   - the OS temp dir (where downloads from messengers usually land)
     //   - NOURISH_IMAGE_DIR if explicitly configured by the user
     const safePath = await resolveSafeImagePath(input.image_path.trim());
+    const stat = await fs.stat(safePath);
+    if (!stat.isFile()) {
+      throw new Error("image_path must point to a regular file.");
+    }
+    if (stat.size === 0) {
+      throw new Error("Image input is empty.");
+    }
+    if (stat.size > MAX_IMAGE_BYTES) {
+      throw new Error(`Image input is too large. Maximum supported size is ${MAX_IMAGE_BYTES} bytes.`);
+    }
     const buffer = await fs.readFile(safePath);
     assertImageSize(buffer);
     return {

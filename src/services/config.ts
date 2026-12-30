@@ -14,12 +14,17 @@ function numberFromEnv(value: string | undefined, fallback: number): number {
   }
 
   const parsed = Number.parseInt(value, 10);
-  return Number.isFinite(parsed) ? parsed : fallback;
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+function nonEmptyEnv(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed !== undefined && trimmed.length > 0 ? trimmed : undefined;
 }
 
 export function getConfig(): NourishConfig {
   const local_dir = expandHome(process.env.NOURISH_LOCAL_DIR ?? join(homedir(), LOCAL_DIR_NAME));
-  const usda_api_key = process.env.FDC_API_KEY ?? process.env.USDA_FDC_API_KEY;
+  const usda_api_key = nonEmptyEnv(process.env.FDC_API_KEY) ?? nonEmptyEnv(process.env.USDA_FDC_API_KEY);
   mkdirSync(local_dir, { recursive: true });
 
   const config: NourishConfig = {

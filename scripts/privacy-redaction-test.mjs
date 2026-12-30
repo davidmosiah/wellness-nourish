@@ -27,6 +27,21 @@ delete process.env.USDA_FDC_API_KEY;
 const noKeyStatus = buildConnectionStatus();
 assert.ok(noKeyStatus.next_steps.some((step) => /FDC_API_KEY.*higher USDA FoodData Central quota/i.test(step)));
 
+process.env.FDC_API_KEY = "   ";
+process.env.USDA_FDC_API_KEY = "ALIAS_SECRET_SHOULD_NOT_LEAK";
+const aliasStatus = buildConnectionStatus();
+assert.equal(aliasStatus.usda_api_key_configured, true);
+assert.equal(aliasStatus.usda_using_demo_key, false);
+assert.doesNotMatch(JSON.stringify(aliasStatus), /ALIAS_SECRET_SHOULD_NOT_LEAK/);
+
+process.env.FDC_API_KEY = "";
+process.env.USDA_FDC_API_KEY = "";
+const blankKeyStatus = buildConnectionStatus();
+assert.equal(blankKeyStatus.usda_api_key_configured, false);
+assert.equal(blankKeyStatus.usda_using_demo_key, !blankKeyStatus.fixture_mode);
+delete process.env.FDC_API_KEY;
+delete process.env.USDA_FDC_API_KEY;
+
 process.env.NOURISH_OFF_ENABLED = "0";
 const offDisabledStatus = buildConnectionStatus();
 assert.ok(

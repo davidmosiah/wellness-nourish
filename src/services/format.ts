@@ -50,11 +50,13 @@ export function makeError(
     },
   };
   const markdown = `# Error\n\n- **code**: ${code}\n- **message**: ${message}`;
-  const response = makeResponse(payload, responseFormat, markdown);
+  const text = responseFormat === "markdown" ? markdown : JSON.stringify(payload);
 
+  // Omit structuredContent on isError responses per MCP spec (avoids -32602
+  // outputSchema validation errors in strict MCP clients).
   return {
-    ...response,
     isError: true,
+    content: [{ type: "text", text }],
   };
 }
 
@@ -89,11 +91,11 @@ export function makeValidationError(
     "",
     ...errors.map((error) => `- **${error.path || "input"}**: ${error.message}`),
   ].join("\n");
-  const response = makeResponse(payload, responseFormat, markdown);
+  const text = responseFormat === "markdown" ? markdown : JSON.stringify(payload);
 
   return {
-    ...response,
     isError: true,
+    content: [{ type: "text", text }],
   };
 }
 

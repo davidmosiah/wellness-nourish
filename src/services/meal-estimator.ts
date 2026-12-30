@@ -589,11 +589,12 @@ export function listSimpleFoods(): readonly SimpleFood[] {
 }
 
 // QUANTITY_PATTERN accepts:
+//   - mixed fractions (1 1/2, 2 3/4) — issue #30
 //   - integer or decimal with `.` OR `,` (pt-BR/es-419 decimal comma — N-004)
 //   - simple fractions (1/2, 1.5/2)
 //   - optional leading `-` so we can DETECT negatives and reject them in
 //     parseQuantity instead of silently dropping them (N-005)
-const NUMERIC_QUANTITY_PATTERN = String.raw`-?\d+(?:[.,]\d+)?(?:\/\d+(?:[.,]\d+)?)?`;
+const NUMERIC_QUANTITY_PATTERN = String.raw`-?\d+(?:[ \t]+\d+\/\d+|(?:[.,]\d+)?(?:\/\d+(?:[.,]\d+)?)?)`;
 const QUANTITY_WORDS: Record<string, number> = {
   a: 1,
   an: 1,
@@ -916,6 +917,25 @@ function parseQuantity(raw: string | undefined): number | null {
   const wordQuantity = QUANTITY_WORDS[normalized];
   if (wordQuantity !== undefined) {
     return wordQuantity;
+  }
+
+  // Mixed fractions such as "1 1/2" -> 1.5 (issue #30). Preserve leading
+  // minus so negative mixed numbers like "-1 1/2" or "-0 1/2" are rejected.
+  const mixedMatch = /^(-?)(\d+)[ \t]+(\d+)\/(\d+)$/.exec(normalized);
+  if (mixedMatch !== null) {
+    const [, signStr, wholeStr, numStr, denStr] = mixedMatch;
+    if (wholeStr === undefined || numStr === undefined || denStr === undefined) {
+      return null;
+    }
+    const sign = signStr === "-" ? -1 : 1;
+    const whole = Number.parseInt(wholeStr, 10);
+    const num = Number.parseInt(numStr, 10);
+    const den = Number.parseInt(denStr, 10);
+    if (den <= 0) {
+      return null;
+    }
+    const quantity = sign * (whole + num / den);
+    return Number.isFinite(quantity) && quantity > 0 ? quantity : null;
   }
 
   const [numerator, denominator] = normalized.split("/");

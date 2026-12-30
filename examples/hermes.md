@@ -3,7 +3,7 @@
 For personal Hermes + Telegram usage, let the package write the MCP config and skill:
 
 ```bash
-npx -y wellness-nourish@0.9.0 setup --client hermes --profile david --local-dir /root/.hermes/nourish/david
+npx -y wellness-nourish@0.9.0 setup --client hermes --profile personal --local-dir ~/.hermes/nourish/personal
 npx -y wellness-nourish@0.9.0 doctor --client hermes --json
 hermes mcp test nourish
 ```
@@ -16,10 +16,10 @@ The resulting MCP server block uses this shape:
 ```json
 {
   "name": "nourish",
-  "command": "/root/.hermes/scripts/nourish-mcp-wrapper.sh",
+  "command": "~/.hermes/scripts/nourish-mcp-wrapper.sh",
   "env": {
     "NOURISH_OFF_ENABLED": "1",
-    "NOURISH_LOCAL_DIR": "/root/.hermes/nourish/david"
+    "NOURISH_LOCAL_DIR": "~/.hermes/nourish/personal"
   }
 }
 ```

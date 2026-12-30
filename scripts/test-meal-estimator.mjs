@@ -339,4 +339,81 @@ const positiveControl = await estimateMeal({
 assert.equal(positiveControl.items.length, 1);
 assert.equal(positiveControl.items[0].grams, 100);
 
+// --- Issue #30: mixed fractions ("1 1/2 cups rice", "2 1/2 bananas") must
+//                preserve the whole-number part ---
+const mixedRice = await estimateMeal({
+  text: "1 1/2 cups rice",
+  meal_type: "lunch",
+  locale: "en-US",
+});
+const decimalRice = await estimateMeal({
+  text: "1.5 cups rice",
+  meal_type: "lunch",
+  locale: "en-US",
+});
+assert.equal(mixedRice.items.length, 1);
+assert.equal(mixedRice.items[0].name, "rice");
+assert.equal(mixedRice.items[0].quantity, 1.5);
+assert.equal(mixedRice.items[0].grams, 360);
+assert.equal(mixedRice.total_nutrients.calories_kcal, decimalRice.total_nutrients.calories_kcal);
+assert.deepEqual(mixedRice.unresolved, []);
+
+const mixedBananas = await estimateMeal({
+  text: "2 1/2 bananas",
+  meal_type: "snack",
+  locale: "en-US",
+});
+assert.equal(mixedBananas.items.length, 1);
+assert.equal(mixedBananas.items[0].name, "banana");
+assert.equal(mixedBananas.items[0].quantity, 2.5);
+assert.equal(mixedBananas.items[0].grams, 295);
+assert.deepEqual(mixedBananas.unresolved, []);
+
+const mixedPortuguese = await estimateMeal({
+  text: "1 1/2 xícaras arroz",
+  meal_type: "lunch",
+  locale: "pt-BR",
+});
+assert.equal(mixedPortuguese.items.length, 1);
+assert.equal(mixedPortuguese.items[0].name, "rice");
+assert.equal(mixedPortuguese.items[0].quantity, 1.5);
+assert.equal(mixedPortuguese.items[0].grams, 360);
+assert.deepEqual(mixedPortuguese.unresolved, []);
+
+const negativeMixed = await estimateMeal({
+  text: "-1 1/2 cups rice",
+  meal_type: "lunch",
+  locale: "en-US",
+});
+assert.equal(negativeMixed.items.length, 0);
+assert.match(negativeMixed.warnings.join(" "), /non-positive|rejected/i);
+
+const negativeZeroMixed = await estimateMeal({
+  text: "-0 1/2 banana",
+  meal_type: "snack",
+  locale: "en-US",
+});
+assert.equal(negativeZeroMixed.items.length, 0);
+assert.match(negativeZeroMixed.warnings.join(" "), /non-positive|rejected/i);
+
+const zeroDenominatorMixed = await estimateMeal({
+  text: "1 1/0 cups rice",
+  meal_type: "lunch",
+  locale: "en-US",
+});
+assert.equal(zeroDenominatorMixed.items.length, 0);
+assert.match(zeroDenominatorMixed.warnings.join(" "), /non-positive|rejected/i);
+
+const adjacentQuantitiesControl = await estimateMeal({
+  text: "2 eggs 1 banana",
+  meal_type: "breakfast",
+  locale: "en-US",
+});
+assert.equal(adjacentQuantitiesControl.items.length, 2);
+assert.equal(adjacentQuantitiesControl.items[0].name, "egg");
+assert.equal(adjacentQuantitiesControl.items[0].quantity, 2);
+assert.equal(adjacentQuantitiesControl.items[1].name, "banana");
+assert.equal(adjacentQuantitiesControl.items[1].quantity, 1);
+assert.deepEqual(adjacentQuantitiesControl.unresolved, []);
+
 console.log("meal estimator tests ok");

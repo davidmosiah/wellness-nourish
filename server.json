@@ -1,6 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.davidmosiah/wellness-nourish",
+  "title": "Wellness Nourish",
   "description": "Local-first nutrition MCP for AI agents: food, barcode, photo, intake, hydration, goals.",
   "repository": {
     "url": "https://github.com/davidmosiah/wellness-nourish",
@@ -10,11 +11,47 @@
   "packages": [
     {
       "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "wellness-nourish",
       "version": "0.9.0",
+      "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
-      }
+      },
+      "environmentVariables": [
+        {
+          "name": "FDC_API_KEY",
+          "description": "Optional free USDA FoodData Central API key for higher search rate limits (falls back to DEMO_KEY).",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "USDA_FDC_API_KEY",
+          "description": "Optional alias for FDC_API_KEY when forwarding USDA FoodData Central credentials.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "NOURISH_OFF_ENABLED",
+          "description": "Enable Open Food Facts barcode and product lookups (1 = enabled, 0 = disabled).",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "1"
+        },
+        {
+          "name": "NOURISH_LOCAL_DIR",
+          "description": "Local directory for intake, hydration, goals, and personal meal memory files.",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "~/.wellness-nourish"
+        },
+        {
+          "name": "NOURISH_TIMEZONE",
+          "description": "Optional IANA timezone (e.g. America/Sao_Paulo) for daily bucketing.",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
     }
   ],
   "websiteUrl": "https://wellness.delx.ai/nutrition"

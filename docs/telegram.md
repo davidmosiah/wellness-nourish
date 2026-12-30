@@ -3,8 +3,8 @@
 For a personal Hermes server connected to your Telegram bot, let the package write the Hermes config and skill:
 
 ```bash
-npx -y wellness-nourish setup --client hermes --profile david --local-dir /root/.hermes/nourish/david
-npx -y wellness-nourish doctor --client hermes --json
+npx -y wellness-nourish@0.9.0 setup --client hermes --profile personal --local-dir ~/.hermes/nourish/personal
+npx -y wellness-nourish@0.9.0 doctor --client hermes --json
 hermes mcp test nourish
 ```
 

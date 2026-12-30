@@ -255,7 +255,8 @@ async function mealPhotoRoute(
 }
 
 function foodFromNutritionLabel(productName: string, labelText: string): FoodItem {
-  const servingGrams = parseServingGrams(labelText) ?? 100;
+  const parsedServingGrams = parseServingGrams(labelText);
+  const servingGrams = parsedServingGrams !== undefined && parsedServingGrams > 0 ? parsedServingGrams : 100;
   const nutrientsPerServing = parseLabelNutrients(labelText);
   const nutrientsPer100g = nutrientsForGrams(nutrientsPerServing, 100 / servingGrams * 100);
   const sourceId = `label:${Buffer.from(`${productName}:${labelText}`).toString("base64url").slice(0, 48)}`;

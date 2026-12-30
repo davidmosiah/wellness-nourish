@@ -326,7 +326,7 @@ export async function exportIntakeDataFiltered(
 
 function csvCell(value: unknown): string {
   const text = String(value);
-  if (!/[",\n]/.test(text)) {
+  if (!/[",\r\n]/.test(text)) {
     return text;
   }
 

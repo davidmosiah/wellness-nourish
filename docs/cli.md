@@ -11,7 +11,7 @@ wellness-nourish status
 wellness-nourish doctor
 wellness-nourish setup --client claude
 wellness-nourish search banana
-wellness-nourish barcode 0000000000000
+wellness-nourish barcode 737628064502
 wellness-nourish log --preview --meal breakfast "2 eggs and banana"
 wellness-nourish log "2 eggs and banana"
 wellness-nourish list 2026-05-05
@@ -82,7 +82,7 @@ Claude Desktop style:
   "mcpServers": {
     "nourish": {
       "command": "npx",
-      "args": ["-y", "wellness-nourish"],
+      "args": ["-y", "wellness-nourish@0.9.0"],
       "env": {
         "FDC_API_KEY": "${FDC_API_KEY}",
         "NOURISH_OFF_ENABLED": "1"

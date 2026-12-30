@@ -93,6 +93,17 @@ assert.equal(labelOnly.label_food.nutrients_per_serving.protein_g, 15);
 assert.equal(labelOnly.suggested_log_intake.explicit_user_intent, false);
 assert.ok(labelOnly.next_actions.some((action) => /confirm/i.test(action)));
 
+const zeroServingLabel = await analyzeFoodImage({
+  product_name: "Zero Serving Test",
+  nutrition_label_text: "Porção 0g Valor energético 120 kcal Proteínas 15g",
+  locale: "pt-BR",
+  meal_type: "snack",
+});
+assert.equal(zeroServingLabel.route, "nutrition_label");
+assert.equal(zeroServingLabel.label_food.serving.grams, 100);
+assert.equal(Number.isFinite(zeroServingLabel.label_food.nutrients_per_100g.calories_kcal), true);
+assert.equal(zeroServingLabel.label_food.nutrients_per_100g.calories_kcal, 120);
+
 const meal = await estimateMealFromPhotoObservation({
   image_description: "Telegram photo appears to show a lunch plate with white rice and grilled chicken.",
   detected_items: [

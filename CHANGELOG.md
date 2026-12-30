@@ -1,11 +1,16 @@
-## Unreleased — explicit intake mutation intent
+## Unreleased — audit & release hardening
 
+- **Mixed fractions in meal estimator (#30):** `estimateMeal` (`src/services/meal-estimator.ts`) now parses mixed numbers such as `1 1/2 cups rice`, `2 1/2 bananas`, and `1 1/2 xícaras arroz` instead of silently dropping the whole-number part. Negative mixed numbers (`-1 1/2`, `-0 1/2`) and zero denominators (`1 1/0`) are rejected.
+- **MCP error protocol compliance:** `makeError()` and `makeValidationError()` omit `structuredContent` when `isError: true`, avoiding `-32602` validation failures in strict MCP clients.
+- **Config & quickstart consistency:** Blank `FDC_API_KEY=""` now falls back cleanly to `USDA_FDC_API_KEY` and then `DEMO_KEY`; non-positive numeric env values (`NOURISH_PROVIDER_TIMEOUT_MS`, `NOURISH_MAX_RESULTS`, `NOURISH_CACHE_TTL_SECONDS`) fall back to safe defaults; `nourish_quickstart` honors `USDA_FDC_API_KEY` via `buildConnectionStatus()`.
+- **Image & OCR safety:** `decodeBarcodeImage` verifies `stat.isFile()` and the 10 MiB limit before reading `image_path` into memory; `foodFromNutritionLabel` guards against `0g` serving size division by zero; CSV export quotes cells containing `\r`; `parsePort` enforces `<= 65535`; `nourish_chatgpt_dashboard` is listed in `nourish_agent_manifest`.
+- **Official MCP Registry & docs:** Enriched `server.json` (`title`, `registryBaseUrl`, `runtimeHint`, optional `environmentVariables`), updated `README.md` (`0.9.0` highlights, canonical GitHub repo links, working fixture barcode, closed `#25` link), and cleaned up Hermes/OpenClaw/CLI examples.
 - `nourish_update_intake` and `nourish_delete_intake` now require `explicit_user_intent: true`, consistent with their documented contract and the other mutation tools. Omitting the flag or passing `false` returns `USER_ACTION_REQUIRED` without changing stored entries. Clients must pass `true` only after the user requests that specific change; do not add it automatically to retries. Successful response shapes are unchanged.
-- This source change does not update existing npm installations; a separately verified release is required.
+- These source changes do not update existing npm installations; a separately verified release (e.g. `0.9.1`) and Official MCP Registry publish are required.
 
-## 0.9.0 — candidate (2026-11-02)
+## 0.9.0 — published on npm (2026-11-02)
 
-This is a release candidate, not evidence of an npm publication. Existing installations are not updated automatically.
+`wellness-nourish@0.9.0` was published on npm on `2026-11-02`. Existing pinned installations are not updated automatically.
 
 ### Migration and security boundaries
 
@@ -18,7 +23,9 @@ This is a release candidate, not evidence of an npm publication. Existing instal
 
 Skill layer ships in-package (`skill/SKILL.md`). Agents can use MCP tools **or** `call <tool> --json` on the same binary; mutation gates stay identical.
 
-## Unreleased\n\n### Added\n- docs/first-meal-2-minutes.md agent-first path (#25).\n\n
+### Added
+
+- `docs/first-meal-2-minutes.md` agent-first path (#25).
 ## 0.8.0 - 2026-08-01
 
 ### Fixed

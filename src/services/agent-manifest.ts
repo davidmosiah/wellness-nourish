@@ -99,6 +99,7 @@ const TOOLS = [
   "nourish_bulk_log_intake",
   "nourish_capabilities",
   "nourish_carbon_summary",
+  "nourish_chatgpt_dashboard",
   "nourish_clear_day",
   "nourish_clear_hydration_day",
   "nourish_compare_days",

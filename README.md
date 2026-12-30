@@ -41,7 +41,7 @@
 >
 > Want runnable agent examples? Use the [Delx Wellness hub](https://github.com/davidmosiah/delx-wellness#run-it-in-your-agent) for prompt packs, MCP client configs and local-first workflow templates.
 
-> **What's new in 0.7.1:** Offline fixture demo works from the published npm package (fixtures shipped + path resolved from package root). **0.7.0:** Brazilian **TACO 4** meal estimator for pt-BR foods (cafezinho, feijão, concha, churrasco-style meals) plus Smithery install. Offline demo: `NOURISH_FIXTURE_MODE=1 npx -y wellness-nourish@0.9.0 search banana`. Notes: [CHANGELOG.md](CHANGELOG.md) · eval: [`docs/evals/pt-br-meal-estimator.json`](docs/evals/pt-br-meal-estimator.json) (52 cases).
+> **What's new in 0.9.0:** Loopback-only HTTP transport, validated and cooperatively locked shared wellness profiles (`256 KiB` cap, symlink rejection), `10,000`-element MCP input and `1 MiB` HTTP body bounds, plus Brazilian **TACO 4** pt-BR meal estimation and offline fixture mode. Offline demo: `NOURISH_FIXTURE_MODE=1 npx -y wellness-nourish@0.9.0 search banana`. Notes: [CHANGELOG.md](CHANGELOG.md) · eval: [`docs/evals/pt-br-meal-estimator.json`](docs/evals/pt-br-meal-estimator.json) (52 cases).
 
 > **Public proof:** Nourish is tracked in the Delx [Open Source Growth Snapshot](https://github.com/davidmosiah/delx-wellness/blob/main/docs/open-source-growth-snapshot.md) alongside downloads, stars and next-action priorities. If this saves you setup time, star this repo so other agent builders can find the local-first nutrition path faster.
 
@@ -76,7 +76,7 @@ Local-first nutrition MCP for AI agents — food search, barcode lookup, photo-a
 ```bash
 npx -y wellness-nourish@0.9.0 doctor
 npx -y wellness-nourish@0.9.0 search banana
-npx -y wellness-nourish@0.9.0 barcode 0000000000000
+npx -y wellness-nourish@0.9.0 barcode 737628064502
 npx -y wellness-nourish@0.9.0 log --preview "2 ovos, banana e café preto"
 ```
 
@@ -87,7 +87,7 @@ npx -y wellness-nourish@0.9.0 log --preview "2 ovos, banana e café preto"
 | Action | Link |
 | --- | --- |
 | Star if it earned it | [stargazers](https://github.com/davidmosiah/wellness-nourish/stargazers) |
-| Docs GFI — first meal in 2 minutes | [#25](https://github.com/davidmosiah/wellness-nourish/issues/25) |
+| First meal in 2 minutes | [`docs/first-meal-2-minutes.md`](docs/first-meal-2-minutes.md) |
 | File a real bug / pt-BR food miss | [issues](https://github.com/davidmosiah/wellness-nourish/issues) |
 | Full wellness hub | [`delx-wellness`](https://github.com/davidmosiah/delx-wellness) |
 
@@ -184,15 +184,15 @@ The full [Delx Wellness](https://wellness.delx.ai) connector library:
 | Provider | Package | Repo |
 |---|---|---|
 | WHOOP | [`whoop-mcp-unofficial`](https://www.npmjs.com/package/whoop-mcp-unofficial) | [whoop-mcp](https://github.com/davidmosiah/whoop-mcp) |
-| Oura | [`oura-mcp-unofficial`](https://www.npmjs.com/package/oura-mcp-unofficial) | [ouramcp](https://github.com/davidmosiah/ouramcp) |
+| Oura | [`oura-mcp-unofficial`](https://www.npmjs.com/package/oura-mcp-unofficial) | [oura-mcp](https://github.com/davidmosiah/oura-mcp) |
 | Garmin | [`garmin-mcp-unofficial`](https://www.npmjs.com/package/garmin-mcp-unofficial) | [garmin-mcp](https://github.com/davidmosiah/garmin-mcp) |
 | Strava | [`strava-mcp-unofficial`](https://www.npmjs.com/package/strava-mcp-unofficial) | [strava-mcp](https://github.com/davidmosiah/strava-mcp) |
-| Fitbit | [`fitbit-mcp-unofficial`](https://www.npmjs.com/package/fitbit-mcp-unofficial) | [fitbitmcp](https://github.com/davidmosiah/fitbitmcp) |
+| Fitbit | [`fitbit-mcp-unofficial`](https://www.npmjs.com/package/fitbit-mcp-unofficial) | [fitbit-mcp](https://github.com/davidmosiah/fitbit-mcp) |
 | Google Health | [`google-health-mcp-unofficial`](https://www.npmjs.com/package/google-health-mcp-unofficial) | [google-health-mcp](https://github.com/davidmosiah/google-health-mcp) |
-| Withings | [`withings-mcp-unofficial`](https://www.npmjs.com/package/withings-mcp-unofficial) | [withingsmcp](https://github.com/davidmosiah/withingsmcp) |
+| Withings | [`withings-mcp-unofficial`](https://www.npmjs.com/package/withings-mcp-unofficial) | [withings-mcp](https://github.com/davidmosiah/withings-mcp) |
 | Apple Health | [`apple-health-mcp-unofficial`](https://www.npmjs.com/package/apple-health-mcp-unofficial) | [apple-health-mcp](https://github.com/davidmosiah/apple-health-mcp) |
 | Samsung Health | [`samsung-health-mcp-unofficial`](https://www.npmjs.com/package/samsung-health-mcp-unofficial) | [samsung-health-mcp](https://github.com/davidmosiah/samsung-health-mcp) |
-| Polar | [`polar-mcp-unofficial`](https://www.npmjs.com/package/polar-mcp-unofficial) | [polarmcp](https://github.com/davidmosiah/polarmcp) |
+| Polar | [`polar-mcp-unofficial`](https://www.npmjs.com/package/polar-mcp-unofficial) | [polar-mcp](https://github.com/davidmosiah/polar-mcp) |
 | Nourish (nutrition) | [`wellness-nourish`](https://www.npmjs.com/package/wellness-nourish) | [wellness-nourish](https://github.com/davidmosiah/wellness-nourish) |
 
 **One-command setup for Hermes** — preconfigures every connector above plus wellness skills + onboarding: [`delx-wellness-hermes`](https://github.com/davidmosiah/delx-wellness-hermes).
